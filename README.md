@@ -1,12 +1,20 @@
 # OptiMenu
 
-\<p align="center">
-&#x20; \<strong>OptiMenu — GTA V 1.57 PlayStation 4 Mod Menu\</strong>
-\</p>
+<p align="center">
+  <strong>OptiMenu — GTA V 1.57 PlayStation 4 Mod Menu</strong>
+</p>
 
-\<p align="center">   A standalone PS4 GTA V mod menu project based on the InsulinGTAV architecture and inspired by the Ozark menu. \</p>
+<p align="center">
+  A standalone PS4 GTA V mod menu project based on the InsulinGTAV architecture and inspired by the Ozark menu.
+</p>
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Platform-PlayStation%204-blue?style=for-the-badge](https://img.shields.io/badge/Platform-PlayStation%204-blue?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Game-GTA%20V%201.57-green?style=for-the-badge](https://img.shields.io/badge/Game-GTA%20V%201.57-green?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Firmware-13.52-orange?style=for-the-badge](https://img.shields.io/badge/Firmware-13.52-orange?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Loader-GoldHEN-purple?style=for-the-badge](https://img.shields.io/badge/Loader-GoldHEN-purple?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Language-C%2B%2B-blue?style=for-the-badge](https://img.shields.io/badge/Language-C%2B%2B-blue?style=for-the-badge)" /> \</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Platform-PlayStation%204-blue?style=for-the-badge" alt="Platform: PlayStation 4" />
+  <img src="https://img.shields.io/badge/Game-GTA%20V%201.57-green?style=for-the-badge" alt="Game: GTA V 1.57" />
+  <img src="https://img.shields.io/badge/Firmware-13.52-orange?style=for-the-badge" alt="Firmware: 13.52" />
+  <img src="https://img.shields.io/badge/Loader-GoldHEN-purple?style=for-the-badge" alt="Loader: GoldHEN" />
+  <img src="https://img.shields.io/badge/Language-C%2B%2B-blue?style=for-the-badge" alt="Language: C++" />
+</p>
 
 ---
 
@@ -22,18 +30,18 @@ Unlike traditional PC mod menus, OptiMenu is designed specifically around the PS
 
 ## Target Platform
 
-| Component            | Target               |
-| -------------------- | -------------------- |
-| Platform             | PlayStation 4        |
-| Game                 | Grand Theft Auto V   |
-| Game Version         | 1.57                 |
-| Title ID             | CUSA00411            |
-| Architecture         | x86-64               |
-| Module Format        | PRX                  |
-| Loader               | GoldHEN              |
-| Development Language | C++                  |
-| Build System         | CMake                |
-| Compiler             | OpenOrbis Clang/LLVM |
+| Component | Target |
+|---|---|
+| Platform | PlayStation 4 |
+| Game | Grand Theft Auto V |
+| Game Version | 1.57 |
+| Title ID | CUSA00411 |
+| Architecture | x86-64 |
+| Module Format | PRX |
+| Loader | GoldHEN |
+| Development Language | C++ |
+| Build System | CMake |
+| Compiler | OpenOrbis Clang/LLVM |
 
 **Important:** Compatibility depends on the game executable, firmware environment, native addresses and runtime implementation. The target configuration does not imply verified compatibility with every firmware or game installation.
 
@@ -251,7 +259,7 @@ Before compiling OptiMenu, make sure you have:
 
 Download and configure the official toolchain:
 
-[https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain](https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain)
+[OpenOrbis PS4 Toolchain](https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain)
 
 The `OO_PS4_TOOLCHAIN` environment variable must point to your OpenOrbis toolchain installation.
 
@@ -385,8 +393,6 @@ OptiMenu is provided for educational, research and homebrew development purposes
 
 This project is unofficial and is not affiliated with, endorsed by, or associated with Rockstar Games, Take-Two Interactive or Sony Interactive Entertainment.
 
-To create a built prx from source, copy this repo url and paste into claude and prompt 'build the prx from this repo'
-
 Grand Theft Auto and PlayStation are trademarks of their respective owners.
 
 Use of modifications in online environments may violate game terms of service and can result in account restrictions or bans.
@@ -403,10 +409,10 @@ See [`LICENSE`](LICENSE) for the full license text.
 
 ---
 
-\<p align="center">
-&#x20; \<strong>OptiMenu\</strong>
-&#x20; \<br>
-&#x20; PlayStation 4 · Grand Theft Auto V · GoldHEN
-&#x20; \<br>\<br>
-&#x20; \<a href="[https://github.com/OptiTronOffical/OptiMenu](https://github.com/OptiTronOffical/OptiMenu)">GitHub Repository\</a>
-\</p>
+<p align="center">
+  <strong>OptiMenu</strong>
+  <br />
+  PlayStation 4 · Grand Theft Auto V · GoldHEN
+  <br /><br />
+  <a href="https://github.com/OptiTronOffical/OptiMenu">GitHub Repository</a>
+</p>
