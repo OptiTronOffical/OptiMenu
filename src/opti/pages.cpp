@@ -253,3 +253,92 @@ void opti_style_menu::load() {
            "0 Phosphor, 1 Synthwave, 2 Emerald, 3 Inferno, 4 Gold, 5 Mono");
 }
 void opti_style_menu::feature_update() {}
+
+
+// Paradise reference audit: implemented local-only options backed by the 1.57
+// native table. Network griefing, account recovery writes and remote code
+// execution are deliberately not exposed here.
+namespace {
+    bool pa_godmode = false, pa_invisible = false, pa_no_ragdoll = false;
+    bool pa_never_wanted = false, pa_visual = false, pa_fps = false;
+    bool pa_last_godmode = false, pa_last_invisible = false;
+    bool pa_last_ragdoll = false, pa_last_wanted = false, pa_last_visual = false;
+    int pa_visual_style = 0;
+    const char* const pa_visuals[] = {
+        "spectator5", "cinema", "MP_corona_tournament", "scanline_cam_cheap"
+    };
+    const char* const pa_visual_names[] = {
+        "Soft Contrast", "Cinematic", "Tournament", "Scanline"
+    };
+    scroll_struct<int> pa_visual_list[4];
+}
+
+void paradise_audit_menu::load() {
+    PAGE(paradise_audit_menu, "Paradise Audit", opti_hub_menu);
+    SECTION("Self");
+    TOGGLE("Godmode", pa_godmode, "Local player invincibility");
+    TOGGLE("Invisibility", pa_invisible, "Hide the local player model");
+    TOGGLE("No Ragdoll", pa_no_ragdoll, "Prevent local ped ragdoll");
+    TOGGLE("Never Wanted", pa_never_wanted, "Clear wanted level and hold it at zero");
+    SECTION("Visuals");
+    for (int i = 0; i < 4; ++i) {
+        pa_visual_list[i].m_name.set(pa_visual_names[i]);
+        pa_visual_list[i].m_result = i;
+    }
+    add_option(scroll_option<int>(SCROLLSELECT, "Visual Preset")
+        .add_scroll(pa_visual_style, 0, 3, pa_visual_list)
+        .add_click([] {
+            native::set_timecycle_modifier(pa_visuals[pa_visual_style]);
+            native::set_timecycle_modifier_strength(1.0f);
+            pa_visual = true;
+        }).add_tooltip("Applies a local timecycle visual preset"));
+    TOGGLE("Enable Visual Preset", pa_visual, "Disable to clear the timecycle modifier");
+    SECTION("Quick Actions");
+    ACTION("Restore Health", [] {
+        Ped p = me();
+        if (p) native::set_entity_health(p, native::get_entity_max_health(p));
+    });
+    ACTION("Give Full Armour", [] {
+        Ped p = me();
+        if (p) native::set_ped_armour(p, 100);
+    });
+    ACTION("Clean Player", [] { native::clear_ped_blood_damage(me()); });
+    ACTION("Repair Current Vehicle", [] {
+        Vehicle v = ride();
+        if (v) {
+            native::set_vehicle_fixed(v);
+            native::set_vehicle_deformation_fixed(v);
+            native::set_vehicle_dirt_level(v, 0.0f);
+        }
+    });
+    ACTION("Clear Wanted Level", [] { native::clear_player_wanted_level(pid()); });
+    SECTION("Diagnostics");
+    TOGGLE("FPS Overlay", pa_fps, "Displays frame rate using the game frame timer");
+}
+
+void paradise_audit_menu::feature_update() {
+    Ped p = me();
+    if (p) {
+        if (pa_godmode || changed(pa_godmode, pa_last_godmode))
+            native::set_entity_invincible(p, pa_godmode);
+        if (pa_invisible || changed(pa_invisible, pa_last_invisible))
+            native::set_entity_visible(p, !pa_invisible, false);
+        if (pa_no_ragdoll || changed(pa_no_ragdoll, pa_last_ragdoll))
+            native::set_ped_can_ragdoll(p, !pa_no_ragdoll);
+    }
+    if (changed(pa_never_wanted, pa_last_wanted)) {
+        if (pa_never_wanted) native::set_max_wanted_level(0);
+        else native::set_max_wanted_level(5);
+    }
+    if (pa_never_wanted) native::clear_player_wanted_level(pid());
+    if (changed(pa_visual, pa_last_visual) && !pa_visual) {
+        native::clear_timecycle_modifier();
+        native::set_timecycle_modifier_strength(0.0f);
+    }
+    if (pa_fps) {
+        char line[48];
+        float dt = native::get_frame_time();
+        snprintf(line, sizeof(line), "PARADISE AUDIT  |  %.0f FPS", dt > 0.0001f ? 1.0f / dt : 0.0f);
+        overlay(0, line);
+    }
+}
