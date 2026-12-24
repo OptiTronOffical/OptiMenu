@@ -154,6 +154,8 @@ namespace menu {
         menu::submenu::handler::add_submenu(opti_hud_menu::get());
         opti_style_menu::get()->load();
         menu::submenu::handler::add_submenu(opti_style_menu::get());
+        paradise_audit_menu::get()->load();
+        menu::submenu::handler::add_submenu(paradise_audit_menu::get());
         player_menu::get()->load();
         menu::submenu::handler::add_submenu(player_menu::get());
         network_menu::get()->load();
