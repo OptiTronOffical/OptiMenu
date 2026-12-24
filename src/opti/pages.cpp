@@ -319,11 +319,11 @@ void paradise_audit_menu::load() {
 void paradise_audit_menu::feature_update() {
     Ped p = me();
     if (p) {
-        if (changed(pa_godmode, pa_last_godmode))
+        if (pa_godmode || changed(pa_godmode, pa_last_godmode))
             native::set_entity_invincible(p, pa_godmode);
-        if (changed(pa_invisible, pa_last_invisible))
+        if (pa_invisible || changed(pa_invisible, pa_last_invisible))
             native::set_entity_visible(p, !pa_invisible, false);
-        if (changed(pa_no_ragdoll, pa_last_ragdoll))
+        if (pa_no_ragdoll || changed(pa_no_ragdoll, pa_last_ragdoll))
             native::set_ped_can_ragdoll(p, !pa_no_ragdoll);
     }
     if (changed(pa_never_wanted, pa_last_wanted)) {
