@@ -72,6 +72,7 @@ void opti_hub_menu::load() {
     add_option(submenu_option("Weapon Tweaks").add_submenu<opti_weapon_menu>());
     add_option(submenu_option("World Tweaks").add_submenu<opti_world_menu>());
     add_option(submenu_option("HUD Overlays").add_submenu<opti_hud_menu>());
+    add_option(submenu_option("Paradise Audit").add_submenu<paradise_audit_menu>());
 }
 void opti_hub_menu::feature_update() {}
 
@@ -261,8 +262,15 @@ void opti_style_menu::feature_update() {}
 namespace {
     bool pa_godmode = false, pa_invisible = false, pa_no_ragdoll = false;
     bool pa_never_wanted = false, pa_visual = false, pa_fps = false;
+    bool pa_fast_run = false, pa_fast_swim = false, pa_stamina = false;
+    bool pa_super_jump = false, pa_no_fire = false, pa_no_collision = false;
+    bool pa_vehicle_engine = false, pa_bulletproof_tyres = false, pa_no_dents = false;
     bool pa_last_godmode = false, pa_last_invisible = false;
     bool pa_last_ragdoll = false, pa_last_wanted = false, pa_last_visual = false;
+    bool pa_last_fast_run = false, pa_last_fast_swim = false;
+    bool pa_last_no_fire = false, pa_last_no_collision = false;
+    bool pa_last_engine = false, pa_last_tyres = false, pa_last_dents = false;
+    Vehicle pa_last_vehicle = 0;
     int pa_visual_style = 0;
     const char* const pa_visuals[] = {
         "spectator5", "cinema", "MP_corona_tournament", "scanline_cam_cheap"
@@ -280,6 +288,18 @@ void paradise_audit_menu::load() {
     TOGGLE("Invisibility", pa_invisible, "Hide the local player model");
     TOGGLE("No Ragdoll", pa_no_ragdoll, "Prevent local ped ragdoll");
     TOGGLE("Never Wanted", pa_never_wanted, "Clear wanted level and hold it at zero");
+    SECTION("Movement");
+    TOGGLE("Fast Run", pa_fast_run, "Increase local sprint speed");
+    TOGGLE("Fast Swim", pa_fast_swim, "Increase local swimming speed");
+    TOGGLE("Infinite Stamina", pa_stamina, "Restore stamina continuously");
+    TOGGLE("Super Jump", pa_super_jump, "Enable the local super jump ability");
+    SECTION("Protections");
+    TOGGLE("Anti Fire", pa_no_fire, "Extinguish the local player while burning");
+    TOGGLE("No Collision", pa_no_collision, "Disable collision for the local player");
+    SECTION("Vehicle");
+    TOGGLE("Engine Always On", pa_vehicle_engine, "Keep the current vehicle engine running");
+    TOGGLE("Bulletproof Tyres", pa_bulletproof_tyres, "Prevent current vehicle tyres bursting");
+    TOGGLE("No Dents", pa_no_dents, "Disable visible damage on the current vehicle");
     SECTION("Visuals");
     for (int i = 0; i < 4; ++i) {
         pa_visual_list[i].m_name.set(pa_visual_names[i]);
@@ -325,7 +345,34 @@ void paradise_audit_menu::feature_update() {
             native::set_entity_visible(p, !pa_invisible, false);
         if (pa_no_ragdoll || changed(pa_no_ragdoll, pa_last_ragdoll))
             native::set_ped_can_ragdoll(p, !pa_no_ragdoll);
+        if (pa_fast_run || changed(pa_fast_run, pa_last_fast_run))
+            native::set_run_sprint_multiplier_for_player(pid(), pa_fast_run ? 1.49f : 1.0f);
+        if (pa_fast_swim || changed(pa_fast_swim, pa_last_fast_swim))
+            native::set_swim_multiplier_for_player(pid(), pa_fast_swim ? 1.49f : 1.0f);
+        if (pa_stamina) native::restore_player_stamina(pid(), 1.0f);
+        if (pa_super_jump) native::set_super_jump_this_frame(pid());
+        if (pa_no_fire && native::is_entity_on_fire(p)) native::stop_entity_fire(p);
+        if (pa_no_collision || changed(pa_no_collision, pa_last_no_collision))
+            native::set_entity_collision(p, !pa_no_collision, true);
     }
+    Vehicle v = ride();
+    bool engine_changed = changed(pa_vehicle_engine, pa_last_engine);
+    bool tyres_changed = changed(pa_bulletproof_tyres, pa_last_tyres);
+    bool dents_changed = changed(pa_no_dents, pa_last_dents);
+    if (v && pa_last_vehicle && v != pa_last_vehicle)
+        restore_vehicle(pa_last_vehicle);
+    if (v) {
+        if (pa_vehicle_engine) native::set_vehicle_engine_on(v, true, true, false);
+        if (pa_bulletproof_tyres) native::set_vehicle_tyres_can_burst(v, false);
+        else if (tyres_changed) native::set_vehicle_tyres_can_burst(v, true);
+        if (pa_no_dents) native::set_vehicle_can_be_visibly_damaged(v, false);
+        else if (dents_changed) native::set_vehicle_can_be_visibly_damaged(v, true);
+        pa_last_vehicle = v;
+    } else if (pa_last_vehicle) {
+        restore_vehicle(pa_last_vehicle);
+        pa_last_vehicle = 0;
+    }
+    (void)engine_changed;
     if (changed(pa_never_wanted, pa_last_wanted)) {
         if (pa_never_wanted) native::set_max_wanted_level(0);
         else native::set_max_wanted_level(5);
