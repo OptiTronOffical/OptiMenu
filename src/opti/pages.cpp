@@ -356,22 +356,23 @@ void paradise_audit_menu::feature_update() {
             native::set_entity_collision(p, !pa_no_collision, true);
     }
     Vehicle v = ride();
+    bool engine_changed = changed(pa_vehicle_engine, pa_last_engine);
+    bool tyres_changed = changed(pa_bulletproof_tyres, pa_last_tyres);
+    bool dents_changed = changed(pa_no_dents, pa_last_dents);
+    if (v && pa_last_vehicle && v != pa_last_vehicle)
+        restore_vehicle(pa_last_vehicle);
     if (v) {
         if (pa_vehicle_engine) native::set_vehicle_engine_on(v, true, true, false);
         if (pa_bulletproof_tyres) native::set_vehicle_tyres_can_burst(v, false);
+        else if (tyres_changed) native::set_vehicle_tyres_can_burst(v, true);
         if (pa_no_dents) native::set_vehicle_can_be_visibly_damaged(v, false);
+        else if (dents_changed) native::set_vehicle_can_be_visibly_damaged(v, true);
         pa_last_vehicle = v;
+    } else if (pa_last_vehicle) {
+        restore_vehicle(pa_last_vehicle);
+        pa_last_vehicle = 0;
     }
-    if (changed(pa_vehicle_engine, pa_last_engine) ||
-        changed(pa_bulletproof_tyres, pa_last_tyres) ||
-        changed(pa_no_dents, pa_last_dents) ||
-        (v && pa_last_vehicle && v != pa_last_vehicle)) {
-        Vehicle restore = pa_last_vehicle;
-        if (restore && native::does_entity_exist(restore)) {
-            if (!pa_bulletproof_tyres) native::set_vehicle_tyres_can_burst(restore, true);
-            if (!pa_no_dents) native::set_vehicle_can_be_visibly_damaged(restore, true);
-        }
-    }
+    (void)engine_changed;
     if (changed(pa_never_wanted, pa_last_wanted)) {
         if (pa_never_wanted) native::set_max_wanted_level(0);
         else native::set_max_wanted_level(5);
